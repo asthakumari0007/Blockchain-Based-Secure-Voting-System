@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidates List - SecureChain</title>
+    <style>
+        :root {
+            --bg-dark: #0B0E14;
+            --bg-panel: #11151E;
+            --primary: #4F46E5;
+            --secondary: #A78BFA;
+            --accent: #F43F5E;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --success: #10B981;
+            --warning: #F59E0B;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+        
+        .layout { display: flex; min-height: 100vh; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: var(--bg-panel); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .brand { padding: 1.5rem; display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: #fff; font-weight: 700; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; }
+        .nav-list { list-style: none; padding: 1rem 0; flex: 1; }
+        .nav-list li a { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1.5rem; color: var(--text-muted); text-decoration: none; transition: all 0.3s; font-size: 0.95rem; }
+        .nav-list li a:hover, .nav-list li a.active { background: rgba(79, 70, 229, 0.1); color: var(--secondary); border-right: 3px solid var(--secondary); }
+        
+        /* Main Content */
+        .main-content { flex: 1; padding: 2rem; overflow-y: auto; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: var(--bg-panel); padding: 1rem 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); }
+        
+        .header-actions { display: flex; align-items: center; gap: 1.5rem; }
+        .profile-btn { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: var(--text-main); }
+        
+        .page-content { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 3rem; text-align: center; min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .page-icon { font-size: 4rem; margin-bottom: 1rem; color: var(--secondary); }
+        h1 { margin-bottom: 0.5rem; }
+        p { color: var(--text-muted); max-width: 500px; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span style="font-size: 1.5rem; color: #A78BFA;">⛓️</span> SecureChain
+                <div style="font-size: 0.6rem; color: var(--text-muted); font-weight: 400; margin-top: -5px; margin-left: 5px;">Blockchain Voting System</div>
+            </a>
+            <ul class="nav-list">
+                <li><a href="{{ url_for('dashboard') }}">🏠 Dashboard</a></li>
+                <li><a href="{{ url_for('candidates_list') }}" class="active">👥 Candidates</a></li>
+                <li><a href="{{ url_for('apply_candidate') }}">➕ Add Candidate</a></li>
+                <li><a href="{{ url_for('voters_list') }}" >👨‍👩‍👧‍👦 Voters</a></li>
+                <li><a href="{{ url_for('dashboard') }}#vote-section">🗳️ Vote Now</a></li>
+                <li><a href="{{ url_for('results') }}">📈 Live Results</a></li>
+                <li><a href="{{ url_for('view_blockchain') }}">🧊 Blockchain View</a></li>
+                <li><a href="{{ url_for('transactions') }}" >💳 Transactions</a></li>
+                <li><a href="{{ url_for('reports') }}" >📄 Reports</a></li>
+                <li><a href="{{ url_for('settings_page') }}" >⚙️ Settings</a></li>
+                <li><a href="{{ url_for('profile_page') }}" >👤 Profile</a></li>
+                <li><a href="{{ url_for('logout') }}">🚪 Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="top-header">
+                <div style="font-size: 1.2rem; font-weight: bold;">Candidates List</div>
+                <div class="header-actions">
+                    <a href="{{ url_for('dashboard') }}" style="color: var(--secondary); text-decoration: none;">← Back to Dashboard</a>
+                </div>
+            </header>
+
+            <div class="page-content" style="display: block; text-align: left; background: transparent; border: none; padding: 0;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+                    {% for candidate in candidates %}
+                    <div style="background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem; text-align: center; position: relative;">
+                        <img src="{% if candidate.photo_url %}{{ url_for('static', filename=candidate.photo_url) }}{% else %}https://ui-avatars.com/api/?name={{ candidate.candidate_name|urlencode }}&background=A78BFA&color=fff{% endif %}" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; object-position: center 15%; border: 3px solid rgba(255,255,255,0.1); margin-bottom: 1rem;">
+                        <h3 style="margin-bottom: 0.2rem;">{{ candidate.candidate_name }}</h3>
+                        <p style="color: var(--secondary); font-size: 0.9rem; margin-bottom: 1rem; font-weight: 500;">{{ candidate.party_name }}</p>
+                        
+                        <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; text-align: left;">
+                            <p style="color: var(--text-muted); font-size: 0.85rem; font-style: italic;">"{{ candidate.manifesto }}"</p>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                            <div>
+                                <div style="font-size: 1.2rem; font-weight: bold; color: var(--text-main);">{{ candidate.votes }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">Total Votes</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 1.2rem; font-weight: bold; color: var(--success);">{{ candidate.percentage }}%</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">Vote Share</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

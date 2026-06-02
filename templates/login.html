@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2 style="text-align: center; margin-bottom: 2rem;">Secure Login</h2>
+    <form id="loginForm" method="POST" action="{{ url_for('login') }}">
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" required placeholder="Enter your registered email">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-control" required placeholder="Enter your password">
+        </div>
+        <button type="button" onclick="showOTP()" class="btn-primary btn-block">Login to Vote</button>
+    </form>
+    <p style="text-align: center; margin-top: 1.5rem; color: var(--text-secondary);">
+        Don't have an account? <a href="{{ url_for('register') }}" style="color: var(--accent-primary); text-decoration: none;">Register here</a>
+    </p>
+    <div style="text-align: center; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+        <button type="button" onclick="document.getElementById('email').value='admin@voting.com'; document.getElementById('password').value='admin'; showOTP();" style="background: rgba(255,255,255,0.05); color: var(--text-secondary); border: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; transition: all 0.3s; font-size: 0.85rem;" onmouseover="this.style.color='#fff'; this.style.borderColor='rgba(255,255,255,0.3)';" onmouseout="this.style.color='var(--text-secondary)'; this.style.borderColor='rgba(255,255,255,0.1)';">
+            🛡️ Quick Admin Login
+        </button>
+    </div>
+</div>
+
+<script>
+    function showOTP() {
+        const email = document.getElementById('email').value;
+        const pwd = document.getElementById('password').value;
+        if(!email || !pwd) {
+            Swal.fire({icon: 'error', title: 'Error', text: 'Please fill all fields'});
+            return;
+        }
+
+        Swal.fire({
+            title: '2-Factor Authentication',
+            html: '<p>A 6-digit OTP has been sent to your email.</p><p style="color: var(--text-secondary); font-size: 0.8rem;">(Simulated: Just enter 123456)</p>',
+            input: 'text',
+            inputPlaceholder: 'Enter OTP',
+            showCancelButton: true,
+            confirmButtonText: 'Verify & Login',
+            confirmButtonColor: '#3b82f6',
+            preConfirm: (otp) => {
+                if (otp !== '123456') {
+                    Swal.showValidationMessage('Invalid OTP. Please enter 123456');
+                }
+                return otp;
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('loginForm').submit();
+            }
+        });
+    }
+</script>
+{% endblock %}

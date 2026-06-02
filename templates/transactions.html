@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Transactions - SecureChain</title>
+    <style>
+        :root {
+            --bg-dark: #0B0E14;
+            --bg-panel: #11151E;
+            --primary: #4F46E5;
+            --secondary: #A78BFA;
+            --accent: #F43F5E;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --success: #10B981;
+            --warning: #F59E0B;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+        
+        .layout { display: flex; min-height: 100vh; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: var(--bg-panel); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .brand { padding: 1.5rem; display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: #fff; font-weight: 700; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; }
+        .nav-list { list-style: none; padding: 1rem 0; flex: 1; }
+        .nav-list li a { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1.5rem; color: var(--text-muted); text-decoration: none; transition: all 0.3s; font-size: 0.95rem; }
+        .nav-list li a:hover, .nav-list li a.active { background: rgba(79, 70, 229, 0.1); color: var(--secondary); border-right: 3px solid var(--secondary); }
+        
+        /* Main Content */
+        .main-content { flex: 1; padding: 2rem; overflow-y: auto; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: var(--bg-panel); padding: 1rem 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); }
+        
+        .header-actions { display: flex; align-items: center; gap: 1.5rem; }
+        .profile-btn { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: var(--text-main); }
+        
+        .page-content { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 3rem; text-align: center; min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .page-icon { font-size: 4rem; margin-bottom: 1rem; color: var(--secondary); }
+        h1 { margin-bottom: 0.5rem; }
+        p { color: var(--text-muted); max-width: 500px; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span style="font-size: 1.5rem; color: #A78BFA;">⛓️</span> SecureChain
+                <div style="font-size: 0.6rem; color: var(--text-muted); font-weight: 400; margin-top: -5px; margin-left: 5px;">Blockchain Voting System</div>
+            </a>
+            <ul class="nav-list">
+                <li><a href="{{ url_for('dashboard') }}">🏠 Dashboard</a></li>
+                <li><a href="{{ url_for('candidates_list') }}" >👥 Candidates</a></li>
+                <li><a href="{{ url_for('apply_candidate') }}">➕ Add Candidate</a></li>
+                <li><a href="{{ url_for('voters_list') }}" >👨‍👩‍👧‍👦 Voters</a></li>
+                <li><a href="{{ url_for('dashboard') }}#vote-section">🗳️ Vote Now</a></li>
+                <li><a href="{{ url_for('results') }}">📈 Live Results</a></li>
+                <li><a href="{{ url_for('view_blockchain') }}">🧊 Blockchain View</a></li>
+                <li><a href="{{ url_for('transactions') }}" class="active">💳 Transactions</a></li>
+                <li><a href="{{ url_for('reports') }}" >📄 Reports</a></li>
+                <li><a href="{{ url_for('settings_page') }}" >⚙️ Settings</a></li>
+                <li><a href="{{ url_for('profile_page') }}" >👤 Profile</a></li>
+                <li><a href="{{ url_for('logout') }}">🚪 Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="top-header">
+                <div style="font-size: 1.2rem; font-weight: bold;">Blockchain Transactions</div>
+                <div class="header-actions">
+                    <a href="{{ url_for('dashboard') }}" style="color: var(--secondary); text-decoration: none;">← Back to Dashboard</a>
+                </div>
+            </header>
+
+            <div class="page-content" style="display: block; text-align: left; background: var(--bg-panel); border: 1px solid var(--border-color); padding: 0; overflow: hidden;">
+                <div style="padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color);">
+                    <h2 style="font-size: 1.2rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;"><span style="color: #3B82F6;">🧊</span> Blockchain Explorer</h2>
+                    <div style="font-size: 0.8rem; color: var(--success); display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="display: inline-block; width: 8px; height: 8px; background: var(--success); border-radius: 50%; box-shadow: 0 0 8px var(--success);"></span> Network Syncing (Live)
+                    </div>
+                </div>
+                
+                <table style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed;">
+                    <thead>
+                        <tr style="background: rgba(0,0,0,0.2);">
+                            <th style="padding: 1rem 1.5rem; color: var(--text-muted); font-weight: 500; font-size: 0.85rem; text-transform: uppercase; width: 10%;">Block #</th>
+                            <th style="padding: 1rem 1.5rem; color: var(--text-muted); font-weight: 500; font-size: 0.85rem; text-transform: uppercase; width: 25%;">Timestamp</th>
+                            <th style="padding: 1rem 1.5rem; color: var(--text-muted); font-weight: 500; font-size: 0.85rem; text-transform: uppercase; width: 30%;">Previous Hash</th>
+                            <th style="padding: 1rem 1.5rem; color: var(--text-muted); font-weight: 500; font-size: 0.85rem; text-transform: uppercase; width: 35%;">Current Hash</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for block in blocks %}
+                        <tr style="border-bottom: 1px solid var(--border-color); transition: background 0.2s;">
+                            <td style="padding: 1rem 1.5rem; font-weight: bold; color: {% if loop.index0 == 0 %}var(--success){% else %}var(--text-main){% endif %};">{{ block.index }}</td>
+                            <td style="padding: 1rem 1.5rem; color: var(--text-muted); font-size: 0.85rem;">{{ block.timestamp }}</td>
+                            <td style="padding: 1rem 1.5rem; font-family: monospace; font-size: 0.8rem; color: #8B5CF6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ block.previous_hash }}">
+                                {{ block.previous_hash[:15] }}...{{ block.previous_hash[-15:] if block.previous_hash != '0' else '0' }}
+                            </td>
+                            <td style="padding: 1rem 1.5rem; font-family: monospace; font-size: 0.8rem; color: #06B6D4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ block.hash }}">
+                                {{ block.hash[:20] }}...{{ block.hash[-20:] }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

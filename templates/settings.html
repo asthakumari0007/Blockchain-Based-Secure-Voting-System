@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Settings - SecureChain</title>
+    <style>
+        :root {
+            --bg-dark: #0B0E14;
+            --bg-panel: #11151E;
+            --primary: #4F46E5;
+            --secondary: #A78BFA;
+            --accent: #F43F5E;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --success: #10B981;
+            --warning: #F59E0B;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+        
+        .layout { display: flex; min-height: 100vh; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: var(--bg-panel); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .brand { padding: 1.5rem; display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: #fff; font-weight: 700; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; }
+        .nav-list { list-style: none; padding: 1rem 0; flex: 1; }
+        .nav-list li a { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1.5rem; color: var(--text-muted); text-decoration: none; transition: all 0.3s; font-size: 0.95rem; }
+        .nav-list li a:hover, .nav-list li a.active { background: rgba(79, 70, 229, 0.1); color: var(--secondary); border-right: 3px solid var(--secondary); }
+        
+        /* Main Content */
+        .main-content { flex: 1; padding: 2rem; overflow-y: auto; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: var(--bg-panel); padding: 1rem 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); }
+        
+        .header-actions { display: flex; align-items: center; gap: 1.5rem; }
+        .profile-btn { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: var(--text-main); }
+        
+        .page-content { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 3rem; text-align: center; min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .page-icon { font-size: 4rem; margin-bottom: 1rem; color: var(--secondary); }
+        h1 { margin-bottom: 0.5rem; }
+        p { color: var(--text-muted); max-width: 500px; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span style="font-size: 1.5rem; color: #A78BFA;">⛓️</span> SecureChain
+                <div style="font-size: 0.6rem; color: var(--text-muted); font-weight: 400; margin-top: -5px; margin-left: 5px;">Blockchain Voting System</div>
+            </a>
+            <ul class="nav-list">
+                <li><a href="{{ url_for('dashboard') }}">🏠 Dashboard</a></li>
+                <li><a href="{{ url_for('candidates_list') }}" >👥 Candidates</a></li>
+                <li><a href="{{ url_for('apply_candidate') }}">➕ Add Candidate</a></li>
+                <li><a href="{{ url_for('voters_list') }}" >👨‍👩‍👧‍👦 Voters</a></li>
+                <li><a href="{{ url_for('dashboard') }}#vote-section">🗳️ Vote Now</a></li>
+                <li><a href="{{ url_for('results') }}">📈 Live Results</a></li>
+                <li><a href="{{ url_for('view_blockchain') }}">🧊 Blockchain View</a></li>
+                <li><a href="{{ url_for('transactions') }}" >💳 Transactions</a></li>
+                <li><a href="{{ url_for('reports') }}" >📄 Reports</a></li>
+                <li><a href="{{ url_for('settings_page') }}" class="active">⚙️ Settings</a></li>
+                <li><a href="{{ url_for('profile_page') }}" >👤 Profile</a></li>
+                <li><a href="{{ url_for('logout') }}">🚪 Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="top-header">
+                <div style="font-size: 1.2rem; font-weight: bold;">System Settings</div>
+                <div class="header-actions">
+                    <a href="{{ url_for('dashboard') }}" style="color: var(--secondary); text-decoration: none;">← Back to Dashboard</a>
+                </div>
+            </header>
+
+            <div class="page-content" style="display: block; text-align: left; background: transparent; border: none; padding: 0;">
+                
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <div style="padding: 1rem 1.5rem; background: {% if category == 'success' %}rgba(16, 185, 129, 0.1){% else %}rgba(244, 63, 94, 0.1){% endif %}; color: {% if category == 'success' %}var(--success){% else %}var(--accent){% endif %}; border: 1px solid {% if category == 'success' %}rgba(16, 185, 129, 0.3){% else %}rgba(244, 63, 94, 0.3){% endif %}; border-radius: 8px; margin-bottom: 1.5rem; font-weight: 500;">
+                        {{ message }}
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <!-- Security Settings -->
+                    <div style="background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem;">
+                        <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">🔐 Security Preferences</h3>
+                        
+                        <form method="POST" action="{{ url_for('update_settings') }}">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--border-color);">
+                                <div>
+                                    <div style="font-weight: 500;">Two-Factor Authentication (2FA)</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Require OTP for login and voting.</div>
+                                </div>
+                                <label style="position: relative; display: inline-block; width: 50px; height: 26px;">
+                                    <input type="checkbox" name="2fa" checked style="opacity: 0; width: 0; height: 0;">
+                                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--primary); transition: .4s; border-radius: 34px;">
+                                        <span style="position: absolute; content: ''; height: 20px; width: 20px; left: 26px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%;"></span>
+                                    </span>
+                                </label>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--border-color);">
+                                <div>
+                                    <div style="font-weight: 500;">Biometric Verification</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Use fingerprint/FaceID if available.</div>
+                                </div>
+                                <label style="position: relative; display: inline-block; width: 50px; height: 26px;">
+                                    <input type="checkbox" name="biometric" style="opacity: 0; width: 0; height: 0;">
+                                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(255,255,255,0.1); transition: .4s; border-radius: 34px;">
+                                        <span style="position: absolute; content: ''; height: 20px; width: 20px; left: 4px; bottom: 3px; background-color: var(--text-muted); transition: .4s; border-radius: 50%;"></span>
+                                    </span>
+                                </label>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: flex-end; padding-top: 1.5rem;">
+                                <button type="submit" style="background: var(--primary); color: #fff; border: none; padding: 0.6rem 1.5rem; border-radius: 6px; cursor: pointer; font-weight: 500;">Update Security</button>
+                            </div>
+                        </form>
+                        
+                        <div style="padding-top: 1.5rem; border-top: 1px dashed var(--border-color); margin-top: 1.5rem;">
+                            <form method="GET" action="{{ url_for('logout') }}" onsubmit="return confirm('This will terminate all your active sessions. Proceed?');">
+                                <button type="submit" style="background: rgba(244, 63, 94, 0.1); color: #F43F5E; border: 1px solid rgba(244, 63, 94, 0.3); padding: 0.8rem 1.5rem; border-radius: 6px; cursor: pointer; font-weight: 500; width: 100%;">Terminate All Active Sessions</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- System & Notifications -->
+                    <div style="background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem;">
+                        <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">⚙️ System & Alerts</h3>
+                        
+                        <form method="POST" action="{{ url_for('update_settings') }}">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--border-color);">
+                                <div>
+                                    <div style="font-weight: 500;">Email Notifications</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Receive voting confirmation receipts.</div>
+                                </div>
+                                <label style="position: relative; display: inline-block; width: 50px; height: 26px;">
+                                    <input type="checkbox" name="email_notif" checked style="opacity: 0; width: 0; height: 0;">
+                                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--primary); transition: .4s; border-radius: 34px;">
+                                        <span style="position: absolute; content: ''; height: 20px; width: 20px; left: 26px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%;"></span>
+                                    </span>
+                                </label>
+                            </div>
+                            
+                            <div style="padding: 1.5rem 0;">
+                                <div style="font-weight: 500; margin-bottom: 0.5rem;">UI Theme Preference</div>
+                                <select name="theme" style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); color: #fff; border-radius: 6px; outline: none;">
+                                    <option value="dark">Cyberpunk Dark (Active)</option>
+                                    <option value="light">Classic Light</option>
+                                    <option value="system">System Default</option>
+                                </select>
+                            </div>
+
+                            <div style="display: flex; justify-content: flex-end; padding-top: 1rem;">
+                                <button type="submit" style="background: var(--primary); color: #fff; border: none; padding: 0.8rem 2rem; border-radius: 6px; cursor: pointer; font-weight: 500;">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <script>
+                    // Add click listeners to custom toggles to visually update them before form submit
+                    document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                        checkbox.addEventListener('change', function() {
+                            const slider = this.nextElementSibling;
+                            const knob = slider.firstElementChild;
+                            if(this.checked) {
+                                slider.style.backgroundColor = 'var(--primary)';
+                                knob.style.left = '26px';
+                                knob.style.backgroundColor = 'white';
+                            } else {
+                                slider.style.backgroundColor = 'rgba(255,255,255,0.1)';
+                                knob.style.left = '4px';
+                                knob.style.backgroundColor = 'var(--text-muted)';
+                            }
+                        });
+                    });
+                </script>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

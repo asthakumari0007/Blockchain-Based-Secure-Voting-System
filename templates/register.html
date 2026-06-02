@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2 style="text-align: center; margin-bottom: 2rem;">Voter Registration</h2>
+    <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" class="form-control" required placeholder="Enter your full name">
+        </div>
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" required placeholder="Enter your email address">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-control" required placeholder="Create a strong password">
+        </div>
+        <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; background: rgba(16, 185, 129, 0.1); padding: 0.8rem; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2);">
+            <input type="checkbox" id="is_admin" name="is_admin" value="1" style="width: 18px; height: 18px; cursor: pointer; accent-color: #10B981;">
+            <label for="is_admin" style="margin: 0; cursor: pointer; color: #10B981; font-weight: 500;">Register as Admin (For Testing)</label>
+        </div>
+        <button type="submit" class="btn-primary btn-block">Register Securely</button>
+    </form>
+    <p style="text-align: center; margin-top: 1.5rem; color: var(--text-secondary);">
+        Already registered? <a href="{{ url_for('login') }}" style="color: var(--accent-primary); text-decoration: none;">Login here</a>
+    </p>
+</div>
+{% endblock %}

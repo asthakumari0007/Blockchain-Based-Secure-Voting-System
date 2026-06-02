@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Network Stats Dashboard -->
+<div class="network-stats-panel" data-aos="fade-down" style="background: rgba(11, 14, 20, 0.8); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 2rem; margin-top: 3rem; margin-bottom: 4rem; box-shadow: 0 10px 40px rgba(0,0,0,0.5);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <div>
+            <h2 style="margin: 0 0 0.5rem 0; font-size: 1.8rem; display: flex; align-items: center; gap: 0.8rem;">
+                <span style="color: #8B5CF6;">🧊</span> Blockchain Explorer
+            </h2>
+            <p style="margin: 0; color: #9CA3AF; font-size: 0.9rem;">Live view of the immutable cryptographic ledger</p>
+        </div>
+        
+        <div>
+            {% if is_valid %}
+            <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); color: #10B981; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600; display: flex; align-items: center; gap: 0.8rem; box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);">
+                <span style="position: relative; display: flex; width: 12px; height: 12px;">
+                    <span style="animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite; position: absolute; display: inline-flex; height: 100%; width: 100%; border-radius: 50%; background-color: #10B981; opacity: 0.75;"></span>
+                    <span style="position: relative; display: inline-flex; rounded-full; height: 12px; width: 12px; border-radius: 50%; background-color: #10B981;"></span>
+                </span>
+                Ledger Intact & Verified
+            </div>
+            {% else %}
+            <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #EF4444; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600; display: flex; align-items: center; gap: 0.8rem; box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);">
+                <span style="font-size: 1.2rem;">⚠️</span>
+                Integrity Compromised
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem;">
+        <div>
+            <p style="color: #9CA3AF; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 0.5rem 0;">Total Blocks</p>
+            <div style="font-size: 2rem; font-weight: 700; color: #fff;">{{ blocks|length }}</div>
+        </div>
+        <div style="border-left: 1px solid rgba(255,255,255,0.05); padding-left: 2rem;">
+            <p style="color: #9CA3AF; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 0.5rem 0;">Consensus Alg</p>
+            <div style="font-size: 1.5rem; font-weight: 600; color: #3B82F6;">Proof of Authority</div>
+        </div>
+        <div style="border-left: 1px solid rgba(255,255,255,0.05); padding-left: 2rem;">
+            <p style="color: #9CA3AF; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 0.5rem 0;">Encryption</p>
+            <div style="font-size: 1.5rem; font-weight: 600; color: #8B5CF6;">SHA-256</div>
+        </div>
+        <div style="border-left: 1px solid rgba(255,255,255,0.05); padding-left: 2rem;">
+            <p style="color: #9CA3AF; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 0.5rem 0;">Last Block Mined</p>
+            <div style="font-size: 1.5rem; font-weight: 600; color: #10B981;">Just Now</div>
+        </div>
+    </div>
+</div>
+
+<!-- Interactive Chain Visualization -->
+<div style="position: relative; padding: 2rem 0; overflow-x: auto; overflow-y: hidden; margin-bottom: 5rem;">
+    
+    <!-- Decorative background line representing the core network -->
+    <div style="position: absolute; top: 50%; left: 0; width: max-content; min-width: 100%; height: 2px; background: rgba(255,255,255,0.05); z-index: 0; transform: translateY(-50%);"></div>
+
+    <div class="blockchain-container" style="display: flex; gap: 0; align-items: center; width: max-content; padding: 0 2rem; position: relative; z-index: 1;">
+        {% for block in blocks %}
+            
+            {% set is_genesis = loop.first %}
+            {% set color_theme = '#F59E0B' if is_genesis else '#3B82F6' %}
+            {% set bg_theme = 'rgba(245, 158, 11, 0.05)' if is_genesis else 'rgba(59, 130, 246, 0.05)' %}
+            {% set border_theme = 'rgba(245, 158, 11, 0.3)' if is_genesis else 'rgba(59, 130, 246, 0.3)' %}
+            
+            <div class="block-node" data-aos="fade-left" data-aos-delay="{{ loop.index0 * 150 }}" style="flex: 0 0 auto; width: 400px; background: #11151E; border: 1px solid {{ border_theme }}; border-radius: 16px; position: relative; box-shadow: 0 0 30px {{ bg_theme }}; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s;">
+                
+                <!-- Glowing Top Accent -->
+                <div style="width: 100%; height: 4px; background: {{ color_theme }}; box-shadow: 0 0 10px {{ color_theme }};"></div>
+                
+                <div style="padding: 1.5rem;">
+                    <!-- Block Header -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px dashed rgba(255,255,255,0.1);">
+                        <h4 style="margin: 0; font-size: 1.3rem; color: {{ color_theme }}; display: flex; align-items: center; gap: 0.5rem;">
+                            {% if is_genesis %}👑 Genesis Block{% else %}🧊 Block #{{ block.index }}{% endif %}
+                        </h4>
+                        <span style="font-size: 0.75rem; color: #9CA3AF; background: rgba(255,255,255,0.05); padding: 0.3rem 0.6rem; border-radius: 6px;">
+                            {{ block.timestamp.split('.')[0] if '.' in block.timestamp else block.timestamp }}
+                        </span>
+                    </div>
+
+                    <!-- Block Data Payload -->
+                    <div style="background: rgba(0,0,0,0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+                        <p style="margin: 0 0 0.5rem 0; font-size: 0.75rem; color: #9CA3AF; text-transform: uppercase;">Payload Data</p>
+                        {% if is_genesis %}
+                            <div style="font-family: monospace; color: #10B981; font-size: 0.9rem;">
+                                System Initialized.<br>
+                                SecureChain Started.
+                            </div>
+                        {% else %}
+                            <div style="display: grid; grid-template-columns: 100px 1fr; gap: 0.5rem; font-size: 0.85rem; font-family: monospace;">
+                                <span style="color: #818CF8;">Voter ID:</span>
+                                <span style="color: #fff;">{{ block.voter_id }}</span>
+                                
+                                <span style="color: #818CF8;">Candidate ID:</span>
+                                <span style="color: #fff;">{{ block.candidate_id }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Cryptographic Hashes -->
+                    <div>
+                        <div style="margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem;">
+                                <span style="color: #9CA3AF; font-size: 0.75rem; text-transform: uppercase;">Previous Hash</span>
+                                {% if is_genesis %}
+                                <span style="font-size: 0.7rem; color: #F59E0B;">(Null)</span>
+                                {% else %}
+                                <span style="font-size: 0.7rem; color: #10B981;">(Matched ✓)</span>
+                                {% endif %}
+                            </div>
+                            <div style="font-family: monospace; font-size: 0.8rem; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 0.6rem; border-radius: 6px; word-break: break-all; color: #6B7280;">
+                                {% if block.previous_hash == "0" %}
+                                <span style="color: #F59E0B;">0000000000000000000000000000000000000000000000000000000000000000</span>
+                                {% else %}
+                                <span style="color: #6B7280;">{{ block.previous_hash[:16] }}</span><span style="color: #9CA3AF;">{{ block.previous_hash[16:48] }}</span><span style="color: #6B7280;">{{ block.previous_hash[48:] }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <p style="color: #9CA3AF; font-size: 0.75rem; text-transform: uppercase; margin: 0 0 0.3rem 0;">Block Hash <span style="color: {{ color_theme }}; font-weight: 600;">(SHA-256)</span></p>
+                            <div style="font-family: monospace; font-size: 0.8rem; background: rgba(139, 92, 246, 0.05); border: 1px solid rgba(139, 92, 246, 0.2); padding: 0.6rem; border-radius: 6px; word-break: break-all; color: #fff; box-shadow: inset 0 0 10px rgba(139, 92, 246, 0.1);">
+                                <span style="color: #8B5CF6; font-weight: bold;">{{ block.hash[:8] }}</span>{{ block.hash[8:-8] }}<span style="color: #3B82F6; font-weight: bold;">{{ block.hash[-8:] }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Connection Stream -->
+            {% if not loop.last %}
+            <div data-aos="fade-in" data-aos-delay="{{ loop.index0 * 150 + 100 }}" style="flex: 0 0 auto; width: 60px; height: 400px; display: flex; align-items: center; justify-content: center; position: relative;">
+                <div class="data-stream" style="width: 100%; height: 4px; background: rgba(59, 130, 246, 0.2); position: relative; overflow: hidden; box-shadow: 0 0 10px rgba(59, 130, 246, 0.1);">
+                    <div style="position: absolute; top: 0; left: 0; height: 100%; width: 50%; background: linear-gradient(90deg, transparent, #3B82F6, transparent); animation: streamFlow 1.5s linear infinite;"></div>
+                </div>
+                <!-- Connection Dot -->
+                <div style="position: absolute; width: 12px; height: 12px; background: #3B82F6; border-radius: 50%; box-shadow: 0 0 15px #3B82F6; z-index: 2;"></div>
+            </div>
+            {% endif %}
+            
+        {% else %}
+            <div class="card" style="text-align: center; width: 100%; padding: 4rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+                <h3 style="color: #fff; margin-bottom: 0.5rem;">No Blocks Found</h3>
+                <p style="color: #9CA3AF;">The blockchain ledger is completely empty.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    /* Ping animation for security status */
+    @keyframes ping {
+        75%, 100% { transform: scale(2); opacity: 0; }
+    }
+    
+    /* Data stream animation between blocks */
+    @keyframes streamFlow {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(200%); }
+    }
+    
+    /* Hover effect for block nodes */
+    .block-node:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 40px rgba(59, 130, 246, 0.15) !important;
+        border-color: rgba(59, 130, 246, 0.5) !important;
+    }
+
+    /* Custom scrollbar for blockchain container */
+    .blockchain-container::-webkit-scrollbar {
+        height: 8px;
+    }
+    .blockchain-container::-webkit-scrollbar-track {
+        background: rgba(255,255,255,0.02);
+        border-radius: 10px;
+    }
+    .blockchain-container::-webkit-scrollbar-thumb {
+        background: rgba(255,255,255,0.1);
+        border-radius: 10px;
+    }
+    .blockchain-container::-webkit-scrollbar-thumb:hover {
+        background: rgba(59, 130, 246, 0.5);
+    }
+</style>
+{% endblock %}

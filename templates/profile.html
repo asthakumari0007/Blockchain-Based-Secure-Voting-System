@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - SecureChain</title>
+    <style>
+        :root {
+            --bg-dark: #0B0E14;
+            --bg-panel: #11151E;
+            --primary: #4F46E5;
+            --secondary: #A78BFA;
+            --accent: #F43F5E;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --success: #10B981;
+            --warning: #F59E0B;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+        
+        .layout { display: flex; min-height: 100vh; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: var(--bg-panel); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .brand { padding: 1.5rem; display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: #fff; font-weight: 700; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; }
+        .nav-list { list-style: none; padding: 1rem 0; flex: 1; }
+        .nav-list li a { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1.5rem; color: var(--text-muted); text-decoration: none; transition: all 0.3s; font-size: 0.95rem; }
+        .nav-list li a:hover, .nav-list li a.active { background: rgba(79, 70, 229, 0.1); color: var(--secondary); border-right: 3px solid var(--secondary); }
+        
+        /* Main Content */
+        .main-content { flex: 1; padding: 2rem; overflow-y: auto; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: var(--bg-panel); padding: 1rem 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); }
+        
+        .header-actions { display: flex; align-items: center; gap: 1.5rem; }
+        .profile-btn { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: var(--text-main); }
+        
+        .page-content { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 3rem; text-align: center; min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .page-icon { font-size: 4rem; margin-bottom: 1rem; color: var(--secondary); }
+        h1 { margin-bottom: 0.5rem; }
+        p { color: var(--text-muted); max-width: 500px; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span style="font-size: 1.5rem; color: #A78BFA;">⛓️</span> SecureChain
+                <div style="font-size: 0.6rem; color: var(--text-muted); font-weight: 400; margin-top: -5px; margin-left: 5px;">Blockchain Voting System</div>
+            </a>
+            <ul class="nav-list">
+                <li><a href="{{ url_for('dashboard') }}">🏠 Dashboard</a></li>
+                <li><a href="{{ url_for('candidates_list') }}" >👥 Candidates</a></li>
+                <li><a href="{{ url_for('apply_candidate') }}">➕ Add Candidate</a></li>
+                <li><a href="{{ url_for('voters_list') }}" >👨‍👩‍👧‍👦 Voters</a></li>
+                <li><a href="{{ url_for('dashboard') }}#vote-section">🗳️ Vote Now</a></li>
+                <li><a href="{{ url_for('results') }}">📈 Live Results</a></li>
+                <li><a href="{{ url_for('view_blockchain') }}">🧊 Blockchain View</a></li>
+                <li><a href="{{ url_for('transactions') }}" >💳 Transactions</a></li>
+                <li><a href="{{ url_for('reports') }}" >📄 Reports</a></li>
+                <li><a href="{{ url_for('settings_page') }}" >⚙️ Settings</a></li>
+                <li><a href="{{ url_for('profile_page') }}" class="active">👤 Profile</a></li>
+                <li><a href="{{ url_for('logout') }}">🚪 Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="top-header">
+                <div style="font-size: 1.2rem; font-weight: bold;">User Profile</div>
+                <div class="header-actions">
+                    <a href="{{ url_for('dashboard') }}" style="color: var(--secondary); text-decoration: none;">← Back to Dashboard</a>
+                </div>
+            </header>
+
+            <div class="page-content" style="display: block; text-align: left; background: transparent; border: none; padding: 0;">
+                
+                <div style="max-width: 600px; margin: 0 auto; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                    <div style="background: linear-gradient(135deg, #4F46E5, #9333EA); height: 120px; position: relative;">
+                        <div style="position: absolute; bottom: -40px; left: 30px; width: 80px; height: 80px; background: var(--bg-panel); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; border: 4px solid var(--bg-panel); box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+                            👤
+                        </div>
+                        <div style="position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.3); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.75rem; border: 1px solid rgba(255,255,255,0.2); display: flex; align-items: center; gap: 0.4rem;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #10B981; border-radius: 50%;"></span>
+                            Network Online
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 3rem 2rem 2rem 2rem;">
+                        <h2 style="margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.5rem;">
+                            {{ user.name }}
+                            <span style="font-size: 1rem;" title="Verified Identity">✅</span>
+                        </h2>
+                        <div style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem; font-family: monospace;">VOTER ID: <span style="color: var(--secondary);">{{ user.voter_id }}</span></div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                            <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem;">Account Status</div>
+                                <div style="font-weight: 500; color: #10B981;">{{ user.status }}</div>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem;">Voting Status</div>
+                                {% if user.has_voted %}
+                                <div style="font-weight: 500; color: #3B82F6;">Vote Cast Recorded</div>
+                                {% else %}
+                                <div style="font-weight: 500; color: #F59E0B;">Pending Action</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div style="border-top: 1px dashed var(--border-color); padding-top: 1.5rem;">
+                            <h4 style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--text-muted);">Cryptographic Keys</h4>
+                            <div style="background: rgba(0,0,0,0.4); padding: 1rem; border-radius: 6px; font-family: monospace; font-size: 0.75rem; color: #818CF8; word-break: break-all; border: 1px solid rgba(255,255,255,0.05);">
+                                Public Key: 0x{{ user.voter_id | string | reverse | string }}a4b2c9d8e7f6...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</body>
+</html>

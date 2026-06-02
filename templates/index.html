@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Premium Hero Section -->
+<div class="hero-premium" data-aos="zoom-in" data-aos-duration="1000" style="display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; margin-top: 4rem; margin-bottom: 6rem; position: relative;">
+    
+    <!-- Left: Content -->
+    <div style="position: relative; z-index: 10;">
+        {% if is_secure %}
+        <div class="security-badge" style="display: inline-flex; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); color: #10B981; padding: 0.5rem 1rem; border-radius: 99px; font-size: 0.85rem; font-weight: 600; align-items: center; gap: 0.5rem; margin-bottom: 2rem;">
+            🛡️ Blockchain Integrity Verified <span style="color: #10B981;">●</span>
+        </div>
+        {% else %}
+        <div class="security-badge" style="display: inline-flex; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #EF4444; padding: 0.5rem 1rem; border-radius: 99px; font-size: 0.85rem; font-weight: 600; align-items: center; gap: 0.5rem; margin-bottom: 2rem;">
+            ⚠️ Blockchain Integrity Compromised
+        </div>
+        {% endif %}
+
+        <h1 style="font-size: 4.5rem; font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; letter-spacing: -1px;">
+            Welcome to<br>the <span style="background: linear-gradient(90deg, #F43F5E, #8B5CF6, #3B82F6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Future of<br>Voting</span>
+        </h1>
+        
+        <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 3rem; line-height: 1.6; max-width: 90%;">
+            A secure, transparent, and tamper-proof election system powered by Blockchain Technology. Your vote is immutable and completely safe.
+        </p>
+        
+        <div style="display: flex; gap: 1.5rem;">
+            {% if not session.get('user_id') %}
+            <a href="{{ url_for('register') }}" class="btn-primary" style="background: linear-gradient(90deg, #F43F5E, #8B5CF6); border: none; padding: 1rem 2rem; font-size: 1.1rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(244, 63, 94, 0.3);">
+                👤 Register to Vote
+            </a>
+            {% else %}
+            <a href="{{ url_for('dashboard') }}" class="btn-primary" style="background: linear-gradient(90deg, #F43F5E, #8B5CF6); border: none; padding: 1rem 2rem; font-size: 1.1rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(244, 63, 94, 0.3);">
+                🗳️ Go to Dashboard
+            </a>
+            {% endif %}
+            
+            <a href="{{ url_for('results') }}" class="btn-secondary" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 1rem 2rem; font-size: 1.1rem; border-radius: 12px; display: flex; align-items: center; gap: 0.5rem; text-decoration: none; color: #fff;">
+                📈 View Live Results
+            </a>
+        </div>
+    </div>
+
+    <!-- Right: Visuals -->
+    <div style="position: relative; display: flex; justify-content: center; align-items: center;">
+        
+        <!-- Glowing background blobs -->
+        <div style="position: absolute; width: 300px; height: 300px; background: rgba(59, 130, 246, 0.4); filter: blur(100px); border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1;"></div>
+        <div style="position: absolute; width: 200px; height: 200px; background: rgba(244, 63, 94, 0.3); filter: blur(80px); border-radius: 50%; top: 30%; right: 10%; z-index: 1;"></div>
+
+        <!-- 3D Box -->
+        <img src="{{ url_for('static', filename='images/glowing_vote_box.png') }}" style="width: 100%; max-width: 500px; position: relative; z-index: 2; animation: float 6s ease-in-out infinite; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.5));">
+        
+        <!-- Floating Timer -->
+        <div style="position: absolute; top: -30px; left: 50%; transform: translateX(-50%); background: rgba(11, 14, 20, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); padding: 1rem 1.5rem; border-radius: 16px; z-index: 3; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border-top: 1px solid rgba(139, 92, 246, 0.5);">
+            <div style="font-size: 0.75rem; color: #9CA3AF; margin-bottom: 0.8rem; text-transform: uppercase; text-align: center; font-weight: 600; letter-spacing: 1px;">Election Ends In</div>
+            <div style="display: flex; gap: 0.8rem; align-items: center;" id="home-countdown">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Grid -->
+<div class="features-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 6rem;">
+    <div data-aos="fade-up" data-aos-delay="100" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 16px; display: flex; align-items: center; gap: 1rem; transition: transform 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+        <div style="font-size: 2.5rem; color: #3B82F6;">🛡️</div>
+        <div>
+            <h4 style="margin: 0 0 0.3rem 0; font-size: 1.1rem;">100% Secure</h4>
+            <p style="margin: 0; font-size: 0.8rem; color: #9CA3AF;">SHA-256 Encryption</p>
+        </div>
+    </div>
+    
+    <div data-aos="fade-up" data-aos-delay="200" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 16px; display: flex; align-items: center; gap: 1rem; transition: transform 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+        <div style="font-size: 2.5rem; color: #8B5CF6;">⛓️</div>
+        <div>
+            <h4 style="margin: 0 0 0.3rem 0; font-size: 1.1rem;">Tamper-Proof</h4>
+            <p style="margin: 0; font-size: 0.8rem; color: #9CA3AF;">Immutable Ledger</p>
+        </div>
+    </div>
+    
+    <div data-aos="fade-up" data-aos-delay="300" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 16px; display: flex; align-items: center; gap: 1rem; transition: transform 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+        <div style="font-size: 2.5rem; color: #10B981;">👁️</div>
+        <div>
+            <h4 style="margin: 0 0 0.3rem 0; font-size: 1.1rem;">Transparent</h4>
+            <p style="margin: 0; font-size: 0.8rem; color: #9CA3AF;">Open & Verifiable</p>
+        </div>
+    </div>
+    
+    <div data-aos="fade-up" data-aos-delay="400" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 16px; display: flex; align-items: center; gap: 1rem; transition: transform 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+        <div style="font-size: 2.5rem; color: #F59E0B;">⚡</div>
+        <div>
+            <h4 style="margin: 0 0 0.3rem 0; font-size: 1.1rem;">Real-Time</h4>
+            <p style="margin: 0; font-size: 0.8rem; color: #9CA3AF;">Live Counting</p>
+        </div>
+    </div>
+</div>
+
+<!-- How SecureChain Works Timeline -->
+<div style="margin-bottom: 8rem; position: relative;" data-aos="fade-up">
+    <div style="text-align: center; margin-bottom: 4rem;">
+        <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem;">How <span style="color: #8B5CF6;">SecureChain</span> Works</h2>
+        <p style="color: #9CA3AF;">A completely decentralized and transparent voting process.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; position: relative;">
+        <!-- Connecting Line -->
+        <div style="position: absolute; top: 40px; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, rgba(79, 70, 229, 0.2), rgba(16, 185, 129, 0.8), rgba(244, 63, 94, 0.2)); z-index: 1;"></div>
+        
+        <!-- Step 1 -->
+        <div data-aos="fade-right" data-aos-delay="100" style="text-align: center; position: relative; z-index: 2;">
+            <div style="width: 80px; height: 80px; background: #11151E; border: 2px solid #4F46E5; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.5rem auto; box-shadow: 0 0 20px rgba(79, 70, 229, 0.4);">
+                👤
+            </div>
+            <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: #fff;">1. Authenticate</h4>
+            <p style="font-size: 0.85rem; color: #9CA3AF;">Voters register and login securely to verify their identity.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div data-aos="fade-right" data-aos-delay="200" style="text-align: center; position: relative; z-index: 2;">
+            <div style="width: 80px; height: 80px; background: #11151E; border: 2px solid #3B82F6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.5rem auto; box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);">
+                🗳️
+            </div>
+            <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: #fff;">2. Cast Vote</h4>
+            <p style="font-size: 0.85rem; color: #9CA3AF;">Select your candidate. The vote is instantly encrypted (SHA-256).</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div data-aos="fade-right" data-aos-delay="300" style="text-align: center; position: relative; z-index: 2;">
+            <div style="width: 80px; height: 80px; background: #11151E; border: 2px solid #10B981; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.5rem auto; box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);">
+                🧊
+            </div>
+            <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: #fff;">3. Mine Block</h4>
+            <p style="font-size: 0.85rem; color: #9CA3AF;">The encrypted vote is permanently added to the Blockchain ledger.</p>
+        </div>
+
+        <!-- Step 4 -->
+        <div data-aos="fade-right" data-aos-delay="400" style="text-align: center; position: relative; z-index: 2;">
+            <div style="width: 80px; height: 80px; background: #11151E; border: 2px solid #F59E0B; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.5rem auto; box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);">
+                👁️
+            </div>
+            <h4 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: #fff;">4. Verify</h4>
+            <p style="font-size: 0.85rem; color: #9CA3AF;">Results are verifiable by anyone in real-time without revealing identities.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Candidate Showcase -->
+{% if candidates|length > 0 %}
+<div style="margin-bottom: 6rem;">
+    <div style="text-align: center; margin-bottom: 3rem;">
+        <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Top Candidates <span style="color: #3B82F6;">(Live)</span></h2>
+        <p style="color: #9CA3AF;">The frontrunners in the current election cycle.</p>
+    </div>
+    
+    <div style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+        {% for candidate in candidates[:3] %}
+        <div data-aos="zoom-in-up" data-aos-delay="{{ loop.index * 150 }}" class="candidate-card-ui" style="width: 320px; position: relative;">
+            <div style="position: absolute; top: -15px; left: -15px; width: 35px; height: 35px; background: {% if loop.index == 1 %}linear-gradient(135deg, #F59E0B, #FCD34D){% elif loop.index == 2 %}linear-gradient(135deg, #9CA3AF, #E5E7EB){% else %}linear-gradient(135deg, #B45309, #D97706){% endif %}; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: bold; color: #000; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 5;">
+                #{{ loop.index }}
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem;">
+                {% if candidate.photo_url %}
+                <img src="{{ url_for('static', filename=candidate.photo_url) }}" alt="img" style="width: 65px; height: 65px; border-radius: 50%; object-fit: cover; border: 2px solid {% if loop.index == 1 %}#F59E0B{% elif loop.index == 2 %}#9CA3AF{% else %}#B45309{% endif %};">
+                {% else %}
+                <img src="https://ui-avatars.com/api/?name={{ candidate.candidate_name|urlencode }}&background=random&color=fff&size=65&rounded=true" alt="img" style="border-radius: 50%;">
+                {% endif %}
+                <div>
+                    <h3 style="margin: 0; font-size: 1.2rem;">{{ candidate.candidate_name }}</h3>
+                    <p style="margin: 0; font-size: 0.85rem; color: #818CF8;">{{ candidate.party_name }}</p>
+                </div>
+            </div>
+            
+            {% if candidate.bio %}
+            <p class="bio-truncate" style="font-size: 0.9rem; color: #9CA3AF; margin-bottom: 1.5rem; line-height: 1.6; flex-grow: 1;">
+                {{ candidate.bio }}
+            </p>
+            {% else %}
+            <div style="flex-grow: 1;"></div>
+            {% endif %}
+            
+            <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.02);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0.8rem;">
+                    <span style="font-size: 1.4rem; font-weight: bold;">{{ candidate.votes }} <span style="font-size: 0.8rem; font-weight: normal; color: #9CA3AF;">Votes</span></span>
+                    <span style="color: {% if loop.index == 1 %}#10B981{% elif loop.index == 2 %}#3B82F6{% else %}#F59E0B{% endif %}; font-weight: bold; font-size: 1.1rem;">{{ candidate.percentage }}%</span>
+                </div>
+                <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden;">
+                    <div style="height: 100%; width: {{ candidate.percentage }}%; background: {% if loop.index == 1 %}#10B981{% elif loop.index == 2 %}#3B82F6{% else %}#F59E0B{% endif %}; box-shadow: 0 0 10px {% if loop.index == 1 %}#10B981{% elif loop.index == 2 %}#3B82F6{% else %}#F59E0B{% endif %};"></div>
+                </div>
+            </div>
+            
+            {% if candidate.manifesto_url %}
+            <a href="{{ url_for('static', filename=candidate.manifesto_url) }}" target="_blank" class="btn-secondary" style="margin-top: 1rem; font-size: 0.85rem; padding: 0.6rem; text-align: center; display: block; width: 100%;">📄 Read Manifesto</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div style="text-align: center; margin-top: 3rem;">
+        <a href="{{ url_for('results') }}" class="btn-secondary" style="padding: 0.8rem 2rem;">View Full Live Results</a>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    // Float animation for 3D Box
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Countdown Timer logic for Homepage
+    const homeEndDate = new Date();
+    homeEndDate.setDate(homeEndDate.getDate() + 1); // 1 day remaining
+    homeEndDate.setHours(22);
+    homeEndDate.setMinutes(59);
+
+    setInterval(function() {
+        const now = new Date().getTime();
+        const distance = homeEndDate - now;
+
+        if (distance < 0) {
+            document.getElementById("home-countdown").innerHTML = "<div style='color: #F43F5E; font-weight: 700;'>ELECTION CLOSED</div>";
+            return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        document.getElementById("home-countdown").innerHTML = `
+            <div style="text-align: center;">
+                <div style="font-size: 1.8rem; font-weight: 700; line-height: 1;">${String(days).padStart(2, '0')}</div>
+                <div style="font-size: 0.6rem; color: #9CA3AF; margin-top: 0.2rem;">DAYS</div>
+            </div>
+            <div style="font-size: 1.5rem; color: rgba(255,255,255,0.3); font-weight: 300;">:</div>
+            <div style="text-align: center;">
+                <div style="font-size: 1.8rem; font-weight: 700; line-height: 1;">${String(hours).padStart(2, '0')}</div>
+                <div style="font-size: 0.6rem; color: #9CA3AF; margin-top: 0.2rem;">HOURS</div>
+            </div>
+            <div style="font-size: 1.5rem; color: rgba(255,255,255,0.3); font-weight: 300;">:</div>
+            <div style="text-align: center;">
+                <div style="font-size: 1.8rem; font-weight: 700; line-height: 1;">${String(minutes).padStart(2, '0')}</div>
+                <div style="font-size: 0.6rem; color: #9CA3AF; margin-top: 0.2rem;">MINS</div>
+            </div>
+            <div style="font-size: 1.5rem; color: rgba(255,255,255,0.3); font-weight: 300;">:</div>
+            <div style="text-align: center;">
+                <div style="font-size: 1.8rem; font-weight: 700; line-height: 1; color: #3B82F6;">${String(seconds).padStart(2, '0')}</div>
+                <div style="font-size: 0.6rem; color: #3B82F6; margin-top: 0.2rem;">SECS</div>
+            </div>
+        `;
+    }, 1000);
+</script>
+{% endblock %}

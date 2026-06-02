@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Results - SecureChain</title>
+    <style>
+        :root {
+            --bg-dark: #0B0E14;
+            --bg-panel: #11151E;
+            --primary: #4F46E5;
+            --secondary: #A78BFA;
+            --accent: #F43F5E;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --success: #10B981;
+            --warning: #F59E0B;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+        
+        .layout { display: flex; min-height: 100vh; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: var(--bg-panel); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .brand { padding: 1.5rem; display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: #fff; font-weight: 700; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; }
+        .nav-list { list-style: none; padding: 1rem 0; flex: 1; }
+        .nav-list li a { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1.5rem; color: var(--text-muted); text-decoration: none; transition: all 0.3s; font-size: 0.95rem; }
+        .nav-list li a:hover, .nav-list li a.active { background: rgba(79, 70, 229, 0.1); color: var(--secondary); border-right: 3px solid var(--secondary); }
+        
+        /* Main Content */
+        .main-content { flex: 1; padding: 2rem; overflow-y: auto; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: var(--bg-panel); padding: 1rem 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); }
+        
+        .header-actions { display: flex; align-items: center; gap: 1.5rem; }
+        .profile-btn { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: var(--text-main); }
+        
+        .page-content { background: transparent; border: none; padding: 0; text-align: left; }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span style="font-size: 1.5rem; color: #A78BFA;">⛓️</span> SecureChain
+                <div style="font-size: 0.6rem; color: var(--text-muted); font-weight: 400; margin-top: -5px; margin-left: 5px;">Blockchain Voting System</div>
+            </a>
+            <ul class="nav-list">
+                <li><a href="{{ url_for('dashboard') }}">🏠 Dashboard</a></li>
+                <li><a href="{{ url_for('candidates_list') }}" >👥 Candidates</a></li>
+                <li><a href="{{ url_for('apply_candidate') }}">➕ Add Candidate</a></li>
+                <li><a href="{{ url_for('voters_list') }}" >👨‍👩‍👧‍👦 Voters</a></li>
+                <li><a href="{{ url_for('dashboard') }}#vote-section">🗳️ Vote Now</a></li>
+                <li><a href="{{ url_for('results') }}" class="active">📈 Live Results</a></li>
+                <li><a href="{{ url_for('view_blockchain') }}">🧊 Blockchain View</a></li>
+                <li><a href="{{ url_for('transactions') }}" >💳 Transactions</a></li>
+                <li><a href="{{ url_for('reports') }}" >📄 Reports</a></li>
+                <li><a href="{{ url_for('settings_page') }}" >⚙️ Settings</a></li>
+                <li><a href="{{ url_for('profile_page') }}" >👤 Profile</a></li>
+                <li><a href="{{ url_for('logout') }}">🚪 Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="top-header">
+                <div style="font-size: 1.2rem; font-weight: bold;">Live Election Results</div>
+                <div class="header-actions">
+                    <a href="{{ url_for('dashboard') }}" style="color: var(--secondary); text-decoration: none;">← Back to Dashboard</a>
+                </div>
+            </header>
+
+            <div class="page-content">
+                
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    {% if is_valid %}
+                        <div style="display: inline-block; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success); color: var(--success); padding: 0.8rem 1.5rem; border-radius: 999px; font-weight: 500;">
+                            ✅ Blockchain Integrity Verified: All votes are cryptographically secure.
+                        </div>
+                    {% else %}
+                        <div style="display: inline-block; background: rgba(239, 68, 68, 0.1); border: 1px solid var(--accent); color: var(--accent); padding: 0.8rem 1.5rem; border-radius: 999px; font-weight: 500;">
+                            ❌ Warning: Blockchain Integrity Compromised!
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                    {% for candidate in results %}
+                        <div style="background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem; text-align: center; border-top: 4px solid {% if loop.index0 == 0 %}#3B82F6{% elif loop.index0 == 1 %}#8B5CF6{% elif loop.index0 == 2 %}#EC4899{% else %}var(--success){% endif %}; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                            <h1 style="font-size: 3.5rem; margin-bottom: 0.2rem; color: #fff;">{{ candidate.votes }}</h1>
+                            <p style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1.5rem; font-weight: 600;">Total Votes</p>
+                            
+                            <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: #fff;">{{ candidate.name }}</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">{{ candidate.party }}</p>
+                        </div>
+                    {% else %}
+                        <div style="grid-column: 1 / -1; background: var(--bg-panel); border: 1px solid var(--border-color); padding: 3rem; text-align: center; border-radius: 12px; color: var(--text-muted);">
+                            No votes have been cast yet.
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% if results|length > 0 %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+                    <div style="background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem;">
+                        <h3 style="text-align: center; margin-bottom: 1.5rem; color: #fff;">Vote Distribution (Pie)</h3>
+                        <canvas id="resultsPieChart" style="max-height: 350px;"></canvas>
+                    </div>
+                    <div style="background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem;">
+                        <h3 style="text-align: center; margin-bottom: 1.5rem; color: #fff;">Candidate Comparison (Bar)</h3>
+                        <canvas id="resultsBarChart" style="max-height: 350px;"></canvas>
+                    </div>
+                </div>
+
+                <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                <script>
+                    const pieCtx = document.getElementById('resultsPieChart').getContext('2d');
+                    const barCtx = document.getElementById('resultsBarChart').getContext('2d');
+                    
+                    const candidates = [{% for r in results %}"{{ r.name|safe }}"{% if not loop.last %},{% endif %}{% endfor %}];
+                    const votes = [{% for r in results %}{{ r.votes }}{% if not loop.last %},{% endif %}{% endfor %}];
+                    const colors = ['#3b82f6', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b', '#ef4444'];
+                    
+                    Chart.defaults.color = '#9CA3AF';
+                    Chart.defaults.font.family = "'Inter', sans-serif";
+                    
+                    new Chart(pieCtx, {
+                        type: 'pie',
+                        data: {
+                            labels: candidates,
+                            datasets: [{
+                                data: votes,
+                                backgroundColor: colors,
+                                borderColor: '#11151E',
+                                borderWidth: 3,
+                                hoverOffset: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom', labels: { padding: 20, font: { size: 12, weight: '500' } } }
+                            }
+                        }
+                    });
+
+                    new Chart(barCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: candidates,
+                            datasets: [{
+                                label: 'Votes Cast',
+                                data: votes,
+                                backgroundColor: colors,
+                                borderRadius: 6,
+                                borderSkipped: false
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: { stepSize: 1 },
+                                    grid: { color: 'rgba(255,255,255,0.05)' }
+                                },
+                                x: {
+                                    grid: { display: false }
+                                }
+                            },
+                            plugins: {
+                                legend: { display: false }
+                            }
+                        }
+                    });
+                </script>
+                {% endif %}
+
+            </div>
+        </main>
+    </div>
+</body>
+</html>

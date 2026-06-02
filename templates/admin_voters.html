@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voters List - SecureChain Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body { margin: 0; padding: 0; overflow-x: hidden; background: #0B0E14; font-family: 'Outfit', sans-serif; color: #fff; }
+        .admin-layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+        .admin-sidebar { background: #11151E; border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; padding: 1.5rem 1rem; position: sticky; top: 0; height: 100vh; }
+        .admin-brand { display: flex; align-items: center; gap: 0.8rem; font-weight: 700; font-size: 1.2rem; margin-bottom: 2rem; padding: 0 1rem; color: #fff; text-decoration: none; }
+        .admin-brand .icon { font-size: 1.5rem; color: #4F46E5; }
+        .admin-nav { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; flex-grow: 1; }
+        .admin-nav li a { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1rem; color: #9CA3AF; text-decoration: none; border-radius: 8px; font-weight: 500; transition: all 0.3s ease; }
+        .admin-nav li a:hover, .admin-nav li a.active { background: rgba(79, 70, 229, 0.1); color: #818CF8; }
+        .admin-nav li a.active { background: linear-gradient(90deg, #4F46E5, #6366F1); color: #fff; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3); }
+        .admin-main { padding: 1.5rem 2.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .panel { background: #11151E; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 1.5rem; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { padding: 1rem; color: #9CA3AF; font-weight: 500; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        td { padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+    </style>
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <a href="{{ url_for('index') }}" class="admin-brand"><span class="icon">⛓️</span> SecureChain</a>
+        <ul class="admin-nav">
+            <li><a href="{{ url_for('admin_dashboard') }}">📊 Dashboard</a></li>
+            <li><a href="#" onclick="alert('Feature Locked: Candidate list is managed via Pending Approvals on the main Dashboard.')">👥 Candidates</a></li>
+            <li><a href="{{ url_for('admin_voters') }}" class="active">🧑‍🤝‍🧑 Voters List</a></li>
+            <li><a href="{{ url_for('results') }}">📈 Live Results</a></li>
+            <li><a href="{{ url_for('view_blockchain') }}">🧊 Blockchain Explorer</a></li>
+            <li><a href="#" onclick="alert('System Settings are securely locked by Master Admin.')">⚙️ Settings</a></li>
+        </ul>
+    </aside>
+    <main class="admin-main">
+        <header class="admin-header">
+            <h2 style="margin: 0;">Registered Voters</h2>
+            <a href="{{ url_for('logout') }}" style="color: #9CA3AF; text-decoration: none;">🚪 Logout</a>
+        </header>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+            <div style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.2); padding: 1.5rem; border-radius: 12px;">
+                <div style="color: #9CA3AF; font-size: 0.9rem;">Total Registered Voters</div>
+                <div style="font-size: 2rem; font-weight: bold; color: #8B5CF6;">{{ total_voters }}</div>
+            </div>
+            <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); padding: 1.5rem; border-radius: 12px;">
+                <div style="color: #9CA3AF; font-size: 0.9rem;">Voters Who Cast Ballot</div>
+                <div style="font-size: 2rem; font-weight: bold; color: #10B981;">{{ voted_count }}</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for voter in voters %}
+                    <tr>
+                        <td style="color: #9CA3AF;">#{{ voter.voter_id }}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.8rem;">
+                                <img src="https://ui-avatars.com/api/?name={{ voter.name|urlencode }}&background=random&color=fff" style="width: 35px; height: 35px; border-radius: 50%;">
+                                {{ voter.name }}
+                            </div>
+                        </td>
+                        <td style="color: #9CA3AF;">{{ voter.email }}</td>
+                        <td>
+                            {% if voter.has_voted %}
+                            <span style="background: rgba(16, 185, 129, 0.1); color: #10B981; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.8rem;">✅ Voted</span>
+                            {% else %}
+                            <span style="background: rgba(245, 158, 11, 0.1); color: #F59E0B; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.8rem;">⏳ Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

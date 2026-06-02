@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registered Voters - SecureChain</title>
+    <style>
+        :root {
+            --bg-dark: #0B0E14;
+            --bg-panel: #11151E;
+            --primary: #4F46E5;
+            --secondary: #A78BFA;
+            --accent: #F43F5E;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --success: #10B981;
+            --warning: #F59E0B;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+        
+        .layout { display: flex; min-height: 100vh; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background-color: var(--bg-panel); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .brand { padding: 1.5rem; display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: #fff; font-weight: 700; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; }
+        .nav-list { list-style: none; padding: 1rem 0; flex: 1; }
+        .nav-list li a { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1.5rem; color: var(--text-muted); text-decoration: none; transition: all 0.3s; font-size: 0.95rem; }
+        .nav-list li a:hover, .nav-list li a.active { background: rgba(79, 70, 229, 0.1); color: var(--secondary); border-right: 3px solid var(--secondary); }
+        
+        /* Main Content */
+        .main-content { flex: 1; padding: 2rem; overflow-y: auto; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: var(--bg-panel); padding: 1rem 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); }
+        
+        .header-actions { display: flex; align-items: center; gap: 1.5rem; }
+        .profile-btn { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: var(--text-main); }
+        
+        .page-content { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 3rem; text-align: center; min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .page-icon { font-size: 4rem; margin-bottom: 1rem; color: var(--secondary); }
+        h1 { margin-bottom: 0.5rem; }
+        p { color: var(--text-muted); max-width: 500px; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span style="font-size: 1.5rem; color: #A78BFA;">⛓️</span> SecureChain
+                <div style="font-size: 0.6rem; color: var(--text-muted); font-weight: 400; margin-top: -5px; margin-left: 5px;">Blockchain Voting System</div>
+            </a>
+            <ul class="nav-list">
+                <li><a href="{{ url_for('dashboard') }}">🏠 Dashboard</a></li>
+                <li><a href="{{ url_for('candidates_list') }}" >👥 Candidates</a></li>
+                <li><a href="{{ url_for('apply_candidate') }}">➕ Add Candidate</a></li>
+                <li><a href="{{ url_for('voters_list') }}" class="active">👨‍👩‍👧‍👦 Voters</a></li>
+                <li><a href="{{ url_for('dashboard') }}#vote-section">🗳️ Vote Now</a></li>
+                <li><a href="{{ url_for('results') }}">📈 Live Results</a></li>
+                <li><a href="{{ url_for('view_blockchain') }}">🧊 Blockchain View</a></li>
+                <li><a href="{{ url_for('transactions') }}" >💳 Transactions</a></li>
+                <li><a href="{{ url_for('reports') }}" >📄 Reports</a></li>
+                <li><a href="{{ url_for('settings_page') }}" >⚙️ Settings</a></li>
+                <li><a href="{{ url_for('profile_page') }}" >👤 Profile</a></li>
+                <li><a href="{{ url_for('logout') }}">🚪 Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="top-header">
+                <div style="font-size: 1.2rem; font-weight: bold;">Registered Voters</div>
+                <div class="header-actions">
+                    <a href="{{ url_for('dashboard') }}" style="color: var(--secondary); text-decoration: none;">← Back to Dashboard</a>
+                </div>
+            </header>
+
+            <div class="page-content" style="display: block; text-align: left; background: var(--bg-panel); border: 1px solid var(--border-color); padding: 0; overflow: hidden;">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <div style="padding: 1rem 1.5rem; background: {% if category == 'success' %}rgba(16, 185, 129, 0.1){% else %}rgba(244, 63, 94, 0.1){% endif %}; color: {% if category == 'success' %}var(--success){% else %}var(--accent){% endif %}; border-bottom: 1px solid var(--border-color); font-weight: 500;">
+                        {{ message }}
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+
+                <div style="padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color);">
+                    <h2 style="font-size: 1.2rem; margin: 0;">Registered Voters</h2>
+                    <div style="display: flex; gap: 1rem;">
+                        <input type="text" id="voterSearch" onkeyup="filterVoters()" placeholder="Search voters by ID or Name..." style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: #fff; padding: 0.5rem 1rem; border-radius: 6px; outline: none; width: 300px;">
+                        <button onclick="document.getElementById('addVoterModal').style.display='flex'" style="background: var(--primary); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 500; display: flex; align-items: center; gap: 0.5rem;">
+                            ➕ Add Voter
+                        </button>
+                    </div>
+                </div>
+                
+                <table style="width: 100%; border-collapse: collapse; text-align: left;" id="votersTable">
+                    <thead>
+                        <tr style="background: rgba(0,0,0,0.2);">
+                            <th style="padding: 1rem 1.5rem; color: var(--text-muted); font-weight: 500; font-size: 0.85rem; text-transform: uppercase;">Voter ID</th>
+                            <th style="padding: 1rem 1.5rem; color: var(--text-muted); font-weight: 500; font-size: 0.85rem; text-transform: uppercase;">Name</th>
+                            <th style="padding: 1rem 1.5rem; color: var(--text-muted); font-weight: 500; font-size: 0.85rem; text-transform: uppercase;">Registration Date</th>
+                            <th style="padding: 1rem 1.5rem; color: var(--text-muted); font-weight: 500; font-size: 0.85rem; text-transform: uppercase;">Status</th>
+                            <th style="padding: 1rem 1.5rem; color: var(--text-muted); font-weight: 500; font-size: 0.85rem; text-transform: uppercase;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="votersBody">
+                        {% for voter in voters %}
+                        <tr class="voter-row" style="border-bottom: 1px solid var(--border-color); transition: background 0.2s;">
+                            <td class="voter-id" style="padding: 1rem 1.5rem; font-family: monospace; color: var(--secondary);">{{ voter.voter_id[:4] }}****</td>
+                            <td class="voter-name" style="padding: 1rem 1.5rem; font-weight: 500;">
+                                <div style="display: flex; align-items: center; gap: 0.8rem;">
+                                    <div style="width: 30px; height: 30px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem;">{{ voter.name[0] }}</div>
+                                    {{ voter.name }}
+                                </div>
+                            </td>
+                            <td style="padding: 1rem 1.5rem; color: var(--text-muted); font-size: 0.9rem;">{{ voter.reg_date }}</td>
+                            <td style="padding: 1rem 1.5rem;">
+                                {% if voter.status == 'Voted' %}
+                                <span style="background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; border: 1px solid rgba(16,185,129,0.3);">VOTED</span>
+                                {% else %}
+                                <span style="background: rgba(245, 158, 11, 0.1); color: var(--warning); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; border: 1px solid rgba(245,158,11,0.3);">PENDING</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem 1.5rem;">
+                                <form method="POST" action="{{ url_for('delete_voter', voter_id=voter.voter_id) }}" onsubmit="return confirm('Are you sure you want to completely remove this voter?');" style="margin: 0;">
+                                    <button type="submit" style="background: rgba(244, 63, 94, 0.1); color: var(--accent); border: 1px solid rgba(244, 63, 94, 0.3); padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 0.8rem; display: flex; align-items: center; gap: 0.3rem;" onmouseover="this.style.background='var(--accent)'; this.style.color='white'" onmouseout="this.style.background='rgba(244, 63, 94, 0.1)'; this.style.color='var(--accent)'" title="Remove Voter">
+                                        🗑️ Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div style="padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.85rem;">
+                    <div id="paginationInfo">Showing 1 to 10 of {{ voters|length }} entries</div>
+                    <div style="display: flex; gap: 0.5rem;" id="paginationControls">
+                        <button onclick="changePage(currentPage - 1)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: #fff; padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;">Previous</button>
+                        <button id="page1" onclick="changePage(1)" style="background: var(--primary); border: none; color: #fff; padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;">1</button>
+                        <button id="page2" onclick="changePage(2)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: #fff; padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;">2</button>
+                        <button id="page3" onclick="changePage(3)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: #fff; padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;">3</button>
+                        <button onclick="changePage(currentPage + 1)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: #fff; padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer;">Next</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Voter Modal -->
+            <div id="addVoterModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center;">
+                <div style="background: var(--bg-panel); border: 1px solid var(--border-color); padding: 2.5rem; border-radius: 12px; width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); position: relative;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <h3 style="margin: 0; font-size: 1.5rem; color: #fff;">Add New Voter</h3>
+                        <button onclick="document.getElementById('addVoterModal').style.display='none'" style="background: none; border: none; color: var(--text-muted); font-size: 2rem; cursor: pointer; line-height: 1;">&times;</button>
+                    </div>
+                    <form method="POST" action="{{ url_for('voters_list') }}" style="display: flex; flex-direction: column; gap: 1.2rem;">
+                        <div>
+                            <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">Full Name</label>
+                            <input type="text" name="name" required placeholder="e.g. Rahul Kumar" style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: #fff; padding: 0.8rem; border-radius: 6px; outline: none; font-size: 1rem;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">Email Address</label>
+                            <input type="email" name="email" required placeholder="voter@example.com" style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: #fff; padding: 0.8rem; border-radius: 6px; outline: none; font-size: 1rem;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">Secure Password</label>
+                            <input type="password" name="password" required placeholder="Create a strong password" style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: #fff; padding: 0.8rem; border-radius: 6px; outline: none; font-size: 1rem;">
+                        </div>
+                        <button type="submit" style="background: var(--primary); color: white; border: none; padding: 1rem; border-radius: 6px; font-size: 1rem; font-weight: 600; margin-top: 1rem; cursor: pointer; transition: background 0.3s;" onmouseover="this.style.background='#4338ca'" onmouseout="this.style.background='var(--primary)'">Register Voter</button>
+                    </form>
+                </div>
+            </div>
+
+            <script>
+                (function() {
+                    let currentPage = 1;
+                    const rowsPerPage = 10;
+                    const rows = document.querySelectorAll('.voter-row');
+                    const totalRows = rows.length;
+
+                    function showPage(page) {
+                        if(totalRows === 0) return;
+                        currentPage = page;
+                        let start = (page - 1) * rowsPerPage;
+                        let end = start + rowsPerPage;
+
+                        rows.forEach((row, index) => {
+                            if(index >= start && index < end) {
+                                row.style.display = 'table-row';
+                            } else {
+                                row.style.display = 'none';
+                            }
+                        });
+
+                        // Update pagination buttons
+                        const p1 = document.getElementById('page1');
+                        const p2 = document.getElementById('page2');
+                        const p3 = document.getElementById('page3');
+                        
+                        if(p1) { p1.style.background = page === 1 ? 'var(--primary)' : 'rgba(255,255,255,0.05)'; p1.style.border = page === 1 ? 'none' : '1px solid var(--border-color)'; }
+                        if(p2) { p2.style.background = page === 2 ? 'var(--primary)' : 'rgba(255,255,255,0.05)'; p2.style.border = page === 2 ? 'none' : '1px solid var(--border-color)'; }
+                        if(p3) { p3.style.background = page === 3 ? 'var(--primary)' : 'rgba(255,255,255,0.05)'; p3.style.border = page === 3 ? 'none' : '1px solid var(--border-color)'; }
+                        
+                        let endDisplay = end > totalRows ? totalRows : end;
+                        const info = document.getElementById('paginationInfo');
+                        if(info) info.innerText = `Showing ${start + 1} to ${endDisplay} of ${totalRows} entries`;
+                    }
+
+                    window.changePage = function(page) {
+                        if(page >= 1 && page <= Math.ceil(totalRows / rowsPerPage)) {
+                            showPage(page);
+                        }
+                    };
+
+                    window.filterVoters = function() {
+                        let searchEl = document.getElementById('voterSearch');
+                        if(!searchEl) return;
+                        
+                        let input = searchEl.value.toLowerCase();
+                        let visibleCount = 0;
+                        const controls = document.getElementById('paginationControls');
+                        
+                        if (input === "") {
+                            showPage(1); // Reset to page 1 if search is empty
+                            if(controls) controls.style.display = 'flex';
+                            return;
+                        }
+                        
+                        // Hide pagination during search to avoid confusion
+                        if(controls) controls.style.display = 'none';
+
+                        rows.forEach(row => {
+                            let nameEl = row.querySelector('.voter-name');
+                            let idEl = row.querySelector('.voter-id');
+                            let name = nameEl ? nameEl.innerText.toLowerCase() : '';
+                            let id = idEl ? idEl.innerText.toLowerCase() : '';
+                            
+                            if (name.includes(input) || id.includes(input)) {
+                                row.style.display = 'table-row';
+                                visibleCount++;
+                            } else {
+                                row.style.display = 'none';
+                            }
+                        });
+                        
+                        const info = document.getElementById('paginationInfo');
+                        if(info) info.innerText = `Showing ${visibleCount} entries for "${input}"`;
+                    };
+
+                    // Run immediately since script is at the bottom of the body
+                    showPage(1);
+                })();
+            </script>
+        </main>
+    </div>
+</body>
+</html>
